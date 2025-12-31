@@ -1,5 +1,6 @@
 package com.autoloc.admin.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -36,18 +37,20 @@ public class Reservation {
     private Double montantTotal;
 
     @Column(nullable = false)
-    private String statut = "EN_ATTENTE"; // EN_ATTENTE, VALIDEE, REFUSEE, ANNULEE, TERMINEE
+    private String statut = "EN_ATTENTE";
 
     @Column(name = "dateReservation", nullable = false)
     private LocalDate dateReservation;
 
-    // Relations
-    @ManyToOne(fetch = FetchType.LAZY)
+    // Relations - EAGER pour charger automatiquement
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "idUtilisateur", insertable = false, updatable = false)
+    @JsonIgnoreProperties({"motDePasse", "dateInscription"})
     private Utilisateur utilisateur;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "idVoiture", insertable = false, updatable = false)
+    @JsonIgnoreProperties({"disponible"})
     private Voiture voiture;
 
     // Méthodes métier
@@ -56,11 +59,11 @@ public class Reservation {
     }
 
     public void valider() {
-        this.statut = "VALIDEE";
+        this.statut = "VALIDÉE";
     }
 
     public void refuser() {
-        this.statut = "REFUSEE";
+        this.statut = "REFUSÉE";
     }
 
     public void annuler() {
@@ -72,7 +75,7 @@ public class Reservation {
     }
 
     public boolean estValidee() {
-        return "VALIDEE".equals(this.statut);
+        return "VALIDÉE".equals(this.statut) || "VALIDEE".equals(this.statut);
     }
 
     public boolean estTerminee() {
@@ -82,8 +85,8 @@ public class Reservation {
     public String getStatutFormate() {
         return switch (statut) {
             case "EN_ATTENTE" -> "En attente";
-            case "VALIDEE" -> "Validée";
-            case "REFUSEE" -> "Refusée";
+            case "VALIDÉE", "VALIDEE" -> "Validée";
+            case "REFUSÉE", "REFUSEE" -> "Refusée";
             case "ANNULEE" -> "Annulée";
             case "TERMINEE" -> "Terminée";
             default -> statut;

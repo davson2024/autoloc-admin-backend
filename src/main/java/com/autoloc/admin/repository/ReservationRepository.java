@@ -8,4 +8,6 @@ import java.util.List;
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
     List<Reservation> findByStatut(String statut);
+
+    long countByIdUtilisateur(Long id);
 }
